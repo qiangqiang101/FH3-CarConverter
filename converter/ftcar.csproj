@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>fh3cars</AssemblyName>
     <RootNamespace>fh3cars</RootNamespace>
+    <Version>1.0.0.0</Version>
     <SelfContained>false</SelfContained>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>

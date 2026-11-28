@@ -32,10 +32,18 @@ jobs:
           Invoke-WebRequest $env:STUDIO_URL -OutFile studio.zip
           Expand-Archive studio.zip -DestinationPath $env:FORZATECH_STUDIO
 
+      # On a release, use the tag (e.g. v1.2.0 -> 1.2.0) as the version; otherwise keep the csproj version.
       - name: Publish
-        run: >
-          dotnet publish converter/ftcar.csproj -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+        shell: pwsh
+        run: |
+          $props = @()
+          if ($env:GITHUB_EVENT_NAME -eq 'release') {
+            $v = "${{ github.event.release.tag_name }}".TrimStart('v')
+            if ($v -match '^\d+(\.\d+){1,3}$') { $props += "-p:Version=$v" }
+            else { Write-Warning "Tag '$v' is not numeric; keeping csproj version" }
+          }
+          dotnet publish converter/ftcar.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true @props -o dist
 
       - name: Zip
         shell: pwsh
