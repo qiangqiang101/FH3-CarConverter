@@ -20,16 +20,13 @@ jobs:
         with:
           dotnet-version: 9.0.x
 
-      # The converter references ForzaTech Studio's DLLs, which are not in the repo.
-      # Provide a zip containing "ForzaTech Studio.dll" and "libs\ForzaTools.Bundles.dll"
-      # at its root, reachable via the FORZATECH_STUDIO_URL secret.
+      # The converter references ForzaTech Studio's DLLs (MIT, github.com/D3FEKT/ForzaTechStudio).
+      # Pinned to a release so builds are reproducible; bump the tag to update.
       - name: Fetch ForzaTech Studio
         shell: pwsh
-        env:
-          STUDIO_URL: ${{ secrets.FORZATECH_STUDIO_URL }}
         run: |
-          if (-not $env:STUDIO_URL) { throw "Secret FORZATECH_STUDIO_URL is not set" }
-          Invoke-WebRequest $env:STUDIO_URL -OutFile studio.zip
+          $url = "https://github.com/D3FEKT/ForzaTechStudio/releases/download/V0.9.2.2/ForzaTech.Studio.zip"
+          Invoke-WebRequest $url -OutFile studio.zip
           Expand-Archive studio.zip -DestinationPath $env:FORZATECH_STUDIO
 
       # On a release, use the tag (e.g. v1.2.0 -> 1.2.0) as the version; otherwise keep the csproj version.
